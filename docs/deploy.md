@@ -8,6 +8,18 @@
 - [GitHub Free의 표준 러너 무료 한도](https://docs.github.com/en/billing/concepts/product-billing/github-actions)는 비공개 저장소에서 계정당 월 2,000분입니다. 다른 프로젝트와 합산되므로 계정의 Billing & licensing에서 Actions 초과 지출을 차단하세요. [GitHub Container Registry](https://docs.github.com/en/billing/concepts/product-billing/github-packages)의 이미지 저장과 전송은 현재 무료입니다.
 - 별도 도메인이나 Azure Container Registry는 구매하지 않습니다. 기본 주소는 `https://앱이름.azurewebsites.net/` 형식을 목표로 합니다. [Azure의 기본 호스트 이름 정책](https://learn.microsoft.com/azure/app-service/reference-dangling-subdomain-prevention)에 따라 표시되는 실제 호스트를 사용하세요. 짧은 영문 이름으로 `snow723`을 추천합니다. 사용 가능 여부는 생성할 때 확인됩니다.
 
+## 기존 앱의 Azure 로그인 오류 AADSTS700213
+
+이 저장소의 GitHub Actions 토큰에는 [소유자와 저장소의 ID](https://docs.github.com/en/actions/reference/security/oidc)가 포함됩니다. 기존 설정을 고칠 때에는 Azure Cloud Shell의 Bash에서 원래 구독을 선택하고 **최신** `infra/connect.sh`를 업로드한 뒤 아래 명령을 실행합니다. 기존에 올려 둔 파일도 최신 버전으로 교체해야 합니다.
+
+```bash
+bash ~/connect.sh --repair snow-post-rg
+```
+
+그룹 이름을 바꿨다면 마지막 인수에 실제 이름을 입력합니다. 스크립트는 관리 ID `snow-post-actions`의 `snow-main` 항목을 조회합니다. 기존 주체가 이 저장소 main 브랜치의 옛 형식일 때만 [해당 항목을 업데이트](https://learn.microsoft.com/cli/azure/identity/federated-credential#az-identity-federated-credential-update)합니다. 다른 저장소나 브랜치가 연결되어 있으면 중단합니다. 이미 정상이라면 설정을 변경하지 않습니다. 새 리소스 그룹이나 권한은 만들지 않습니다.
+
+출력이 `OK: snow-main`으로 시작하면 잠시 기다렸다가 Actions에서 Snow Post를 다시 실행합니다. 초대 키를 교체했다면 먼저 Repository secret인 `CARD_KEY`를 갱신하고 **Run workflow**로 새 실행을 시작합니다. 기존에 공개된 키는 사용하지 마세요.
+
 ## 2. Azure에서 한 번 설정
 
 Azure CLI에 로그인한 Bash에서 사용할 구독을 확인합니다. 새 리소스 그룹을 만들고 그 그룹 안에서 권한을 지정할 수 있어야 합니다. 구독에 Microsoft.Web과 Microsoft.ManagedIdentity 리소스 공급자가 등록되어 있어야 합니다.
