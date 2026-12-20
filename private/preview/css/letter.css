@@ -1,0 +1,91 @@
+.envelope {
+  margin: 0 auto clamp(30px, 6svh, 72px);
+  width: min(32vw, 210px, 30svh);
+  position: relative;
+  animation: bob 2.4s steps(4) infinite;
+  filter: drop-shadow(0 0 23px #ffbd524d);
+}
+.envelope img { width: 100%; }
+.envelope::before { left: -22%; top: 70%; }
+.envelope::after { left: 113%; top: 0; width: 17%; }
+#delivery-note { max-width: 90vw; color: var(--gold); }
+#open { margin: clamp(24px, 5svh, 60px) auto 15px; }
+#letter { padding-bottom: max(3svh, env(safe-area-inset-bottom)); }
+.paper {
+  width: min(100%, 715px);
+  color: #382234;
+  background: #fff9e9;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: calc(100svh - var(--safe-top) - 108px);
+  max-height: 1040px;
+  min-height: 260px;
+  padding-top: 18px;
+  border: 4px solid var(--ink);
+  box-shadow: 0 8px 0 #10102e88, inset 0 -5px #edc89c;
+  animation: unfold .55s ease-out;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(-45deg, #d83b47 0 15px, #fff9e9 15px 30px, #18816a 30px 45px, #fff9e9 45px 60px);
+}
+.paper-scroll {
+  overflow: auto;
+  padding: 23px clamp(20px, 5vw, 61px) 26px;
+  text-align: left;
+  scrollbar-color: #c46153 transparent;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(black calc(100% - 24px), transparent);
+}
+.paper-scroll:focus-visible { outline-color: #a63644; outline-offset: -5px; }
+.letter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 2px dashed #edc89c;
+}
+#recipient { color: #ad2234; text-shadow: none; font-size: clamp(17px, 3.4vw, 26px); }
+.stamp {
+  padding: 6px 8px 3px;
+  color: #216454;
+  border: 2px dashed #267d68;
+  background: #e0f2de;
+  transform: rotate(7deg);
+  font-size: 12px;
+  text-align: center;
+}
+.stamp img { width: clamp(40px,6svh,62px); }
+#prose {
+  font-family: "Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size: clamp(16px,2.1svh,19px);
+  line-height: 1.95;
+  letter-spacing: -.018em;
+}
+#prose p { margin: 1.05em 0; }
+#prose p + p.continuation { margin-top: -.9em; }
+#prose p:first-child, #prose p:last-child { color: #9f2135; font-weight: bold; }
+.seal { margin: 32px auto 5px; }
+.paper footer {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  padding: 6px 0 9px;
+  border-top: 2px dashed #edc89c;
+}
+.paper .text-btn { color: #22594e; }
+.paper .text-btn:hover { color: #ad2234; }
+@keyframes unfold { from { opacity: 0; transform: translateY(30px); } }
+@media (max-width: 600px), (max-height: 600px) {
+  #letter { padding: calc(var(--safe-top) + 58px) 12px max(14px, env(safe-area-inset-bottom)); }
+  .paper { height: calc(100svh - var(--safe-top) - 82px); }
+  .paper-scroll { padding: 13px 18px 24px; }
+  .paper footer { padding: 0 0 5px; }
+}

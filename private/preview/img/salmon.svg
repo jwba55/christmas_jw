@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <path fill="#342147" d="M5 13h22v1h4v2h1v6h-2v2h-3v2h-4v1H9v-1H5v-2H2v-2H0v-6h1v-2h4Z"/>
+  <path fill="#96abd9" d="M2 16h28v6h-4v2h-5v1H10v-1H6v-2H2Z"/>
+  <path fill="#e5f7ff" d="M2 15h28v5h-4v2h-6v1H9v-1H6v-2H2Z"/>
+  <path fill="#297558" d="M3 9h3v1h2V7h3v2h2V5h3v2h2V4h3v3h2V6h4v3h-1v5h-5v3H5v-3H3Z"/>
+  <path fill="#79bc45" d="M5 11h4V9h2v2h2V8h2v4h2V9h3V6h1v5h2V9h2v4H6Z"/>
+  <g id="slice"><path fill="#813045" d="M2 13h2v-2h2v-1h2V9h7v7h-1v2h-3v2H2Z"/>
+  <path fill="#ef5039" d="M3 14h4v-2h2v-1h5v4h-1v2h-3v2H3Z"/>
+  <path fill="#ff9160" d="M3 14h2v-2h2v-1h2v-1h5v2h-2v2h-2v1H3Z"/>
+  <path fill="#fff3ce" d="M5 13h2v1h2v5H8v-4H6v-1H5Zm4-3h1v1h2v1h1v2h-2v-2H9Z"/></g>
+  <use href="#slice" x="7" y="1"/><use href="#slice" x="14" y="2"/>
+</svg>
