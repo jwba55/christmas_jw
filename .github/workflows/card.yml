@@ -1,0 +1,115 @@
+name: Snow Post
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: card-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build Spring Boot, run tests and validate nginx
+        run: docker build --build-arg REVISION="$GITHUB_SHA" -t snow-post:test .
+      - name: Test container, private endpoints and browser flow
+        env:
+          CARD_KEY: sample-test-only
+          CARD_RECIPIENT: '{"name":"테스트","nickname":"테스트 누나","birthday":"1월 1일","type":"ISTP"}'
+          SAMPLE_TEXT: |-
+            메리 크리스마스!
+
+            안녕~!!
+        run: |
+          docker run -d --name card -p 127.0.0.1:8080:8080 \
+            -e CARD_KEY -e CARD_RECIPIENT -e CARD_LETTER="$SAMPLE_TEXT" snow-post:test
+          base=http://127.0.0.1:8080
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 "$base/api/health" | grep -qx ready
+          for resource in recipient letter; do
+            test "$(curl -so /dev/null -w '%{http_code}' "$base/api/$resource")" = 403
+          done
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          export CARD_URL="$base/#$CARD_KEY"
+          export CHROME_PATH="$(command -v google-chrome)"
+          node tests/card.cjs
+      - name: Inspect failed test container
+        if: failure()
+        run: docker logs card || true
+      - name: Validate F1 template
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: Push the tested image to GitHub Container Registry
+        id: publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag snow-post:test "$image"
+          docker push "$image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Apply the Linux F1 plan and web app
+        env:
+          IMAGE: ${{ needs.verify.outputs.image }}
+          APP_NAME: ${{ vars.APP_NAME }}
+          RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+          REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          CARD_KEY: ${{ secrets.CARD_KEY }}
+          CARD_LETTER: ${{ secrets.CARD_LETTER }}
+          CARD_RECIPIENT: ${{ secrets.CARD_RECIPIENT }}
+        run: |
+          test -n "$IMAGE"
+          test -n "$REGISTRY_USER" && test -n "$REGISTRY_TOKEN" || exit 1
+          test -n "$CARD_LETTER"
+          [[ "$CARD_KEY" =~ ^[A-Za-z0-9_-]{16,64}$ ]]
+          jq -e '.name and .nickname and .birthday and (.type | length == 4)' <<< "$CARD_RECIPIENT" >/dev/null
+          host=$(az deployment group create --resource-group "$RESOURCE_GROUP" \
+            --parameters infra/main.bicepparam --name "snow-$GITHUB_RUN_ID" \
+            --only-show-errors --query properties.outputs.host.value -o tsv)
+          echo "CARD_HOST=$host" >> "$GITHUB_ENV"
+      - name: Verify the deployed revision
+        run: |
+          for i in {1..36}; do
+            if [[ "$(curl -fsS --max-time 10 "https://$CARD_HOST/version.txt" || true)" == "$GITHUB_SHA" ]] &&
+               [[ "$(curl -fsS --max-time 10 "https://$CARD_HOST/api/health" || true)" == ready ]]; then
+              echo "https://$CARD_HOST/" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
