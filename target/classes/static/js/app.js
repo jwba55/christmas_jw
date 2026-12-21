@@ -118,14 +118,6 @@ document.querySelectorAll(".go-home").forEach(button => button.addEventListener(
   byId("start").focus({ preventScroll: true });
 }));
 
-byId("save").addEventListener("click", () => {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob(["\uFEFF", letterText], { type: "text/plain;charset=utf-8" }));
-  link.download = "크리스마스 편지.txt";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
-});
-
 const greetings = ["누나, 편지 왔다냥!", "깨찰빵 냄새가 난다냥…", "이번 판도 같이 할 거지?", "메리 크리스마스!"];
 let meows = 0;
 byId("cat").addEventListener("click", () => {

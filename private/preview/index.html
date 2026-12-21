@@ -16,6 +16,7 @@
   <script src="js/snow.js" defer></script>
   <script src="js/game.js" defer></script>
   <script src="js/preview.js" defer></script><script src="js/app.js" defer></script>
+  <script src="img/preview-art.js" defer></script><script src="js/postcard.js" defer></script>
 </head>
 <body>
   <div class="village" aria-hidden="true"></div>
@@ -89,8 +90,9 @@
           <div id="prose"></div>
           <img class="seal" src="img/heart.svg" width="26" height="24" alt="">
         </div>
+        <p id="save-status" role="alert" hidden>이미지를 만들지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         <footer>
-          <button class="text-btn" id="save">편지 저장</button>
+          <button class="text-btn" id="save" title="편지 전체를 PNG 이미지로 저장">편지 저장</button>
           <button class="text-btn go-home">처음으로</button>
         </footer>
       </article>

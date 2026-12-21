@@ -67,10 +67,33 @@ async function verify(browser, width, height) {
   const exact = text => text.replace(/\r?\n+/g, '\n').trim();
   const displayed = (await page.locator('#prose p').allTextContents()).join('\n');
   assert.equal(exact(displayed), exact(original));
+  // Saving halfway through a letter must still paint every line, including the ending.
+  const scroll = page.locator('.paper-scroll');
+  const before = await scroll.evaluate(element => {
+    element.scrollTop = element.scrollHeight / 2;
+    return element.scrollTop;
+  });
+  await page.evaluate(() => {
+    window.printedLines = [];
+    const originalDraw = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+      window.printedLines.push(text);
+      return originalDraw.call(this, text, ...args);
+    };
+  });
   const download = page.waitForEvent('download');
   await page.click('#save');
-  const path = await (await download).path();
-  assert.equal(fs.readFileSync(path, 'utf8').replace(/^\uFEFF/, ''), original);
+  const image = await download;
+  assert.equal(image.suggestedFilename(), '크리스마스 편지.png');
+  const png = fs.readFileSync(await image.path());
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.ok(png.readUInt32BE(16) >= width);
+  assert.ok(png.readUInt32BE(20) > await scroll.evaluate(element => element.scrollHeight));
+  const rendered = await page.evaluate(() => window.printedLines.join(''));
+  const compact = text => text.replace(/\s/g, '');
+  assert.ok(compact(rendered).includes(compact(original)), 'Incomplete PNG letter');
+  assert.equal(await scroll.evaluate(element => element.scrollTop), before);
+  assert.equal(await page.isEnabled('#save'), true);
   await page.click('#letter .go-home');
   await page.click('#reread');
   await page.waitForSelector('#letter');

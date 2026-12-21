@@ -81,6 +81,8 @@
   border-top: 2px dashed #edc89c;
 }
 .paper .text-btn { color: #22594e; }
+#save:disabled { opacity: .6; cursor: wait; }
+#save-status { padding: 8px 14px; color: #9f2135; font-size: 14px; }
 .paper .text-btn:hover { color: #ad2234; }
 @keyframes unfold { from { opacity: 0; transform: translateY(30px); } }
 @media (max-width: 600px), (max-height: 600px) {
